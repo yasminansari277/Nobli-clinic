@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Limra Diagnostics Receipt</title>
+
+<!-- PDF LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#eef4ff;
+    padding:20px;
+}
+
+/* ================= FORM ================= */
+
+.form-container{
+    max-width:1150px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    margin-bottom:25px;
+}
+
+.title{
+    text-align:center;
+    color:#1565c0;
+    margin-bottom:25px;
+    font-size:32px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:18px;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:7px;
+    font-weight:bold;
+    color:#333;
+}
+
+input,
+select{
+    padding:12px;
+    border:1px solid #ccd6e0;
+    border-radius:10px;
+    outline:none;
+    font-size:15px;
+}
+
+input:focus,
+select:focus{
+    border-color:#1565c0;
+}
+
+.btn-area{
+    text-align:center;
+    margin-top:25px;
+}
+
+button{
+    border:none;
+    background:#1565c0;
+    color:white;
+    padding:13px 22px;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+    margin:5px;
+}
+
+button:hover{
+    background:#0d4d96;
+}
+
+/* ================= TABLE INPUT ================= */
+
+.table-box{
+    margin-top:30px;
+    overflow-x:auto;
+}
+
+.input-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.input-table th{
+    background:#1565c0;
+    color:white;
+    padding:12px;
+    min-width:140px;
+}
+
+.input-table td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+.input-table input{
+    width:100%;
+}
+
+/* ================= RECEIPT ================= */
+
+.receipt{
+    max-width:1150px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    position:relative;
+    display:none;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+.side-strip{
+    position:absolute;
+    left:0;
+    top:170px;
+    width:90px;
+    height:450px;
+    background:linear-gradient(to bottom,#1565c0,#5fa8ff);
+    border-radius:0 20px 20px 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.side-strip h1{
+    color:white;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%) rotate(-90deg);
+    letter-spacing:10px;
+    font-size:48px;
+    font-weight:300;
+    white-space:nowrap;
+}
+
+.receipt-content{
+    padding:35px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    gap:25px;
+    margin-bottom:40px;
+}
+
+.logo h1{
+    color:#1565c0;
+    font-size:42px;
+}
+
+.logo p{
+    color:#777;
+    letter-spacing:4px;
+    margin-top:5px;
+}
+
+.address{
+    max-width:450px;
+    text-align:right;
+    line-height:1.8;
+    color:#333;
+    font-size:15px;
+}
+
+.patient-section{
+    margin-left:110px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.patient-section h3{
+    margin-bottom:12px;
+    font-size:18px;
+}
+
+.receipt-table{
+    width:calc(100% - 110px);
+    margin-left:110px;
+    border-collapse:collapse;
+}
+
+.receipt-table th{
+    background:#f2f7ff;
+    color:#222;
+    border:1px solid #d6dce5;
+    padding:14px;
+}
+
+.receipt-table td{
+    border:1px solid #d6dce5;
+    padding:14px;
+}
+
+.summary{
+    width:360px;
+    margin-left:auto;
+    margin-top:30px;
+}
+
+.summary div{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+    font-size:17px;
+}
+
+.total{
+    font-weight:bold;
+    font-size:21px;
+}
+
+.bottom{
+    margin-left:110px;
+    margin-top:55px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+}
+
+.words{
+    max-width:500px;
+    line-height:1.8;
+}
+
+.signature-area{
+    width:280px;
+    text-align:center;
+}
+
+.seal-box{
+    height:90px;
+    border:1px dashed #999;
+    margin-bottom:20px;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#888;
+    font-size:14px;
+}
+
+.sign-line{
+    border-top:1px solid black;
+    margin-bottom:10px;
+}
+
+.footer{
+    margin-left:110px;
+    margin-top:40px;
+    border-top:1px solid #ddd;
+    padding-top:20px;
+    line-height:1.8;
+    color:#555;
+    font-size:15px;
+}
+
+.print-area{
+    text-align:center;
+    margin:30px;
+}
+
+/* Hide buttons during PDF capture */
+.pdf-mode .print-area{
+    display:none !important;
+}
+
+/* Improve PDF rendering */
+.pdf-mode .receipt{
+    box-shadow:none;
+}
+
+.pdf-mode .side-strip{
+    position:absolute;
+    left:0;
+    top:170px;
+    width:90px;
+    background:linear-gradient(to bottom,#1565c0,#5fa8ff);
+    border-radius:0 20px 20px 0;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:900px){
+
+    body{
+        padding:10px;
+    }
+
+    .side-strip{
+        display:none;
+    }
+
+    .header,
+    .patient-section,
+    .bottom{
+        flex-direction:column;
+    }
+
+    .address{
+        text-align:left;
+    }
+
+    .receipt-table,
+    .patient-section,
+    .bottom,
+    .footer{
+        width:100%;
+        margin-left:0;
+    }
+
+    .summary{
+        width:100%;
+    }
+
+    .receipt-content{
+        padding:20px;
+    }
+
+    .logo h1{
+        font-size:30px;
+    }
+
+}
+
+/* ================= PRINT ================= */
+
+@media print {
+
+    body *{
+        visibility:hidden;
+    }
+
+    #receipt,
+    #receipt *{
+        visibility:visible;
+    }
+
+    #receipt{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+        box-shadow:none;
+        border-radius:0;
+    }
+
+    .print-area{
+        display:none;
+    }
+
+    .form-container{
+        display:none;
+    }
+
+    body{
+        background:white;
+        margin:0;
+        padding:0;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= FORM ================= -->
+<form id="receiptForm">
+<div class="form-container">
+
+    <h1 class="title">Limra Diagnostics Receipt Generator</h1>
+
+    <div class="grid">
+
+        <div class="field">
+            <label>Patient Name</label>
+          <input type="text" id="patientName" placeholder="Enter Patient Name" required>
+        </div>
+
+        <div class="field">
+            <label>Doctor Name</label>
+            <select id="doctorName">
+                <option>DR. Humera Shah</option>
+                <option>DR. NAVED SHAH</option>
+                <option>DR. ANAND MANGALWARE</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Receipt Number</label>
+            <input type="text" id="receiptNo" placeholder="000" required>
+        </div>
+
+        <div class="field">
+            <label>Date</label>
+            <input type="date" id="date" required>
+        </div>
+
+        <div class="field">
+            <label>Discount</label>
+            <input type="text" id="discount" placeholder="0">
+        </div>
+
+        <div class="field">
+            <label>Payment Mode</label>
+            <select id="paymentMode">
+                <option>Cash</option>
+                <option>UPI</option>
+            </select>
+        </div>
+
+    </div>
+
+    <!-- TABLE INPUT -->
+
+    <div class="table-box">
+
+        <table class="input-table" id="inputTable">
+
+            <thead>
+                <tr>
+                    <th>SR.NO</th>
+                    <th>SONOGRAPHY</th>
+                    <th>AMOUNT</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td><input type="number" value="1" required></td>
+                    <td><input type="text" placeholder="Abdomen Sonography" required></td>
+                    <td><input type="text" class="amountInput" placeholder="1500" required></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="btn-area">
+
+       <button type="button" onclick="addRow()">Add More Sonography</button>
+
+        <button type="submit">Generate Receipt</button>
+
+    </div>
+
+</div>
+</form>
+
+<!-- ================= RECEIPT ================= -->
+
+<div class="receipt" id="receipt">
+
+    <div class="side-strip">
+        <h1>RECEIPT</h1>
+    </div>
+
+    <div class="receipt-content" id="receiptContent">
+
+        <!-- HEADER -->
+
+        <div class="header">
+
+            <div class="logo">
+                <h1>Limra Diagnostics</h1>
+                <p>SONOGRAPHY CENTER</p>
+            </div>
+
+            <div class="address">
+                <strong>C1/001, Ground Floor, Natasha Enclave</strong><br>
+                NIBM Post Office Road, Bhatnagar Colony,<br>
+                Kondhwa Khurd, Pune - 411048,<br>
+                Near NIBM Chowk<br>
+                 9423937772
+            </div>
+
+        </div>
+
+        <!-- PATIENT INFO -->
+
+        <div class="patient-section">
+
+            <div>
+                <h3>Patient Name : <span id="rPatient"></span></h3>
+                <h3>Doctor Name : <span id="rDoctor"></span></h3>
+            </div>
+
+            <div>
+                <h3>Receipt No : <span id="rReceipt"></span></h3>
+                <h3>Date : <span id="rDate"></span></h3>
+            </div>
+
+        </div>
+
+        <!-- RECEIPT TABLE -->
+
+        <table class="receipt-table">
+
+            <thead>
+                <tr>
+                    <th>SR. NO</th>
+                    <th>SONOGRAPHY</th>
+                    <th>AMOUNT</th>
+                </tr>
+            </thead>
+
+            <tbody id="receiptTableBody"></tbody>
+
+        </table>
+
+        <!-- SUMMARY -->
+
+        <div class="summary">
+
+            <div>
+                <span>Sub Total :</span>
+                <span id="rSubtotal"></span>
+            </div>
+
+            <div>
+                <span>Discount :</span>
+                <span id="rDiscount"></span>
+            </div>
+
+            <div class="total">
+                <span>Payable Amount :</span>
+                <span id="rPayable"></span>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM -->
+
+        <div class="bottom">
+
+            <div class="words">
+
+                <h3>
+                    In Words :
+                    <span id="amountWords"></span>
+                </h3>
+
+                <h3 style="margin-top:10px;">
+                    Payment Mode :
+                    <span id="rPayment"></span>
+                </h3>
+
+            </div>
+
+            <div class="signature-area">
+
+                <div class="seal-box">
+                    Seal Space
+                </div>
+
+                <div class="sign-line"></div>
+
+                <strong>Authorized Signature</strong>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="footer">
+
+            In case you have not received the correct receipt for the paid amount,
+            please contact us on
+            <strong>limradiagnosis@gmail.com</strong>
+            or
+            <strong>9423937772</strong>
+
+        </div>
+
+    </div>
+
+    <div class="print-area">
+
+        <button onclick="printReceipt()">Print Receipt</button>
+
+        <button onclick="savePDF()">Save PDF</button>
+
+        <button onclick="shareWhatsAppPDF()">
+    WhatsApp PDF
+</button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ================= ADD ROW ================= */
+
+document.getElementById("receiptForm").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    if(!this.checkValidity()){
+        alert("⚠️ Please fill all required fields!");
+        return;
+    }
+
+    // EXTRA TABLE VALIDATION
+    let rows = document.querySelectorAll("#inputTable tbody tr");
+
+    for(let row of rows){
+        let inputs = row.querySelectorAll("input");
+
+        let sr = inputs[0].value;
+        let sono = inputs[1].value.trim();
+        let amt = inputs[2].value;
+
+        if(!sr || !sono || amt === ""){
+            alert("⚠️ Please fill all sonography rows properly!");
+            return;
+        }
+    }
+
+    generateReceipt();
+});
+
+
+function addRow(){
+
+    let table = document.querySelector("#inputTable tbody");
+    let rowCount = table.rows.length + 1;
+
+    let row = `
+        <tr>
+            <td><input type="number" value="${rowCount}" required></td>
+            <td><input type="text" placeholder="Sonography Name" required></td>
+            <td><input type="number" class="amountInput" placeholder="0" required></td>
+        </tr>
+    `;
+
+    table.innerHTML += row;
+}
+/* ================= NUMBER TO WORDS ================= */
+
+function numberToWords(num){
+
+    num = Math.floor(num);
+
+    const a = [
+        "", "One", "Two", "Three", "Four", "Five",
+        "Six", "Seven", "Eight", "Nine", "Ten",
+        "Eleven", "Twelve", "Thirteen", "Fourteen",
+        "Fifteen", "Sixteen", "Seventeen", "Eighteen",
+        "Nineteen"
+    ];
+
+    const b = [
+        "", "", "Twenty", "Thirty", "Forty",
+        "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
+    ];
+
+    if(num < 20) return a[num];
+
+    if(num < 100)
+        return b[Math.floor(num/10)] + " " + a[num%10];
+
+    if(num < 1000)
+        return a[Math.floor(num/100)] + " Hundred " + numberToWords(num%100);
+
+    if(num < 100000)
+        return numberToWords(Math.floor(num/1000)) + " Thousand " + numberToWords(num%1000);
+
+    return num;
+}
+
+/* ================= GENERATE RECEIPT ================= */
+
+function generateReceipt(){
+
+    let patient = document.getElementById("patientName").value;
+    let doctor = document.getElementById("doctorName").value;
+    let receiptNo = document.getElementById("receiptNo").value;
+    let date = document.getElementById("date").value;
+    let discount = parseFloat(document.getElementById("discount").value) || 0;
+    let payment = document.getElementById("paymentMode").value;
+
+    document.getElementById("rPatient").innerText = patient;
+    document.getElementById("rDoctor").innerText = doctor;
+    document.getElementById("rReceipt").innerText = receiptNo;
+    document.getElementById("rDate").innerText = date;
+    document.getElementById("rPayment").innerText = payment;
+
+    let rows = document.querySelectorAll("#inputTable tbody tr");
+
+    let output = "";
+
+    let subtotal = 0;
+
+    rows.forEach(row=>{
+
+        let cols = row.querySelectorAll("input");
+
+        let sr = cols[0].value;
+        let sono = cols[1].value;
+        let amt = parseFloat(cols[2].value) || 0;
+
+        subtotal += amt;
+
+        output += `
+            <tr>
+                <td>${sr}</td>
+                <td>${sono}</td>
+                <td>${amt.toFixed(2)}</td>
+            </tr>
+        `;
+
+    });
+
+    document.getElementById("receiptTableBody").innerHTML = output;
+
+    let payable = subtotal - discount;
+
+    document.getElementById("rSubtotal").innerText = subtotal.toFixed(2);
+    document.getElementById("rDiscount").innerText = discount.toFixed(2);
+    document.getElementById("rPayable").innerText = payable.toFixed(2);
+
+    document.getElementById("amountWords").innerText =
+        numberToWords(payable) + " Rupees Only";
+
+    document.getElementById("receipt").style.display = "block";
+
+    window.scrollTo({
+        top:document.body.scrollHeight,
+        behavior:"smooth"
+    });
+
+}
+
+/* ================= PRINT RECEIPT ================= */
+
+function printReceipt(){
+
+    let receipt = document.getElementById("receipt");
+
+    if(receipt.style.display === "none" || receipt.style.display === ""){
+
+        alert("Please generate receipt first!");
+
+        return;
+    }
+
+    window.print();
+}
+
+/* ================= SAVE PDF ================= */
+
+async function savePDF(download = true){
+
+    let receipt = document.getElementById("receipt");
+
+    if(receipt.style.display === "none" || receipt.style.display === ""){
+
+        alert("Please generate receipt first!");
+
+        return null;
+    }
+
+    // Add PDF mode
+    document.body.classList.add("pdf-mode");
+
+    // Remove unwanted spacing during PDF
+    receipt.style.height = "auto";
+    receipt.style.minHeight = "auto";
+
+    // Fix side strip for PDF
+    let sideStrip = document.querySelector(".side-strip");
+
+    sideStrip.style.height =
+        receipt.scrollHeight - 220 + "px";
+
+    let patientName =
+        document.getElementById("patientName").value || "Patient";
+
+    let opt = {
+
+        margin:[0.15,0.15,0.15,0.15],
+
+        filename:`${patientName}_Receipt.pdf`,
+
+        image:{
+            type:'jpeg',
+            quality:1
+        },
+
+        html2canvas:{
+            scale:2.5,
+            useCORS:true,
+            scrollY:0
+        },
+
+        jsPDF:{
+            unit:'in',
+            format:'a4',
+            orientation:'portrait'
+        },
+
+        pagebreak:{
+            mode:['avoid-all']
+        }
+
+    };
+
+    try{
+
+        const worker = html2pdf().set(opt).from(receipt);
+
+        if(download){
+
+            await worker.save();
+
+            document.body.classList.remove("pdf-mode");
+
+            return null;
+
+        }else{
+
+            const pdfBlob = await worker.outputPdf('blob');
+
+            document.body.classList.remove("pdf-mode");
+
+            return pdfBlob;
+        }
+
+    }catch(error){
+
+        document.body.classList.remove("pdf-mode");
+
+        console.log(error);
+
+        alert("PDF generation failed!");
+
+        return null;
+    }
+}
+
+/* ================= WHATSAPP PDF SHARE ================= */
+
+async function shareWhatsAppPDF(){
+
+    let patient =
+        document.getElementById("patientName").value;
+
+    let payable =
+        document.getElementById("rPayable").innerText;
+
+    let receiptNo =
+        document.getElementById("receiptNo").value;
+
+    if(!patient || !payable){
+
+        alert("Please generate receipt first!");
+
+        return;
+    }
+
+    // Generate PDF Blob
+    const pdfBlob = await savePDF(false);
+
+    if(!pdfBlob) return;
+
+    // Create File
+    const pdfFile = new File(
+        [pdfBlob],
+        `${patient}_Receipt.pdf`,
+        { type:"application/pdf" }
+    );
+
+    // Check sharing support
+    if(navigator.canShare && navigator.canShare({ files:[pdfFile] })){
+
+        try{
+
+            await navigator.share({
+
+                title:"Limra Diagnostics Receipt",
+
+                text:
+`Patient: ${patient}
+Receipt No: ${receiptNo}
+Amount: ₹${payable}`,
+
+                files:[pdfFile]
+
+            });
+
+        }catch(error){
+
+            console.log(error);
+        }
+
+    }else{
+
+        alert(
+            "Your browser/device does not support direct WhatsApp PDF sharing. Try Chrome on Android."
+        );
+    }
+}
+</script>
+
+</body>
+</html>
