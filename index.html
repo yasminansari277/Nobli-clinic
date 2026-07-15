@@ -77,7 +77,8 @@ select:focus{
     margin-top:25px;
 }
 
-button{
+button,
+.btn-style{
     border:none;
     background:#1565c0;
     color:white;
@@ -89,8 +90,25 @@ button{
     margin:5px;
 }
 
-button:hover{
+button:hover,
+.btn-style:hover{
     background:#0d4d96;
+}
+
+.toggle-btn{
+    background:#f5f7fb;
+    color:#1565c0;
+    border:1px solid #1565c0;
+}
+
+.toggle-btn.active{
+    background:#1565c0;
+    color:white;
+}
+
+.toggle-btn:hover{
+    background:#0d4d96;
+    color:white;
 }
 
 /* ================= TABLE INPUT ================= */
@@ -272,13 +290,11 @@ button:hover{
     opacity:0.95;
     filter:grayscale(100%) contrast(1.05);
     border-radius:8px;
-    box-shadow:0 6px 18px rgba(0,0,0,0.12);
     margin-bottom:0;
 }
 
 .seal-box img.signature-img{
     width:120px;
-    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.12));
     margin-top:0;
 }
 
@@ -493,6 +509,8 @@ button:hover{
 
     <div class="btn-area">
 
+       <button type="button" id="toggleSignBtn" class="toggle-btn">Use Digital Sign & Stamp</button>
+
        <button type="button" onclick="addRow()">Add More Sonography</button>
 
         <button type="submit">Generate Receipt</button>
@@ -601,19 +619,15 @@ button:hover{
 
             </div>
 
-            <div class="signature-area">
+            <div class="signature-area" id="signatureArea">
+                <div class="seal-box" id="sealBox" style="display:none;">
+                    <img src="stamp.jpeg" alt="Stamp" class="stamp-img">
+                    <img src="sign.jpeg" alt="Signature" class="signature-img">
+                </div>
 
-                            <div class="seal-box">
-
-                                <img src="stamp.jpeg" alt="Stamp" class="stamp-img">
-
-                                <img src="sign.jpeg" alt="Signature" class="signature-img">
-                            </div>
-
-                <div class="sign-line"></div>
+                <div class="sign-line" id="signLine" style="display:none;"></div>
 
                 <strong>Authorized Signature</strong>
-
             </div>
 
         </div>
@@ -645,6 +659,43 @@ button:hover{
 </div>
 
 <script>
+
+let useDigitalSign = false;
+const toggleSignBtn = document.getElementById("toggleSignBtn");
+const signatureArea = document.getElementById("signatureArea");
+
+function updateSignatureVisibility(){
+    const sealBox = document.getElementById("sealBox");
+    const signLine = document.getElementById("signLine");
+
+    if(signatureArea){
+        signatureArea.style.display = "block";
+    }
+
+    if(sealBox){
+        sealBox.style.display = useDigitalSign ? "flex" : "none";
+    }
+
+    if(signLine){
+        signLine.style.display = useDigitalSign ? "block" : "none";
+    }
+
+    if(toggleSignBtn){
+        toggleSignBtn.classList.toggle("active", useDigitalSign);
+        toggleSignBtn.textContent = useDigitalSign
+            ? "Digital Sign & Stamp Enabled"
+            : "Use Digital Sign & Stamp";
+    }
+}
+
+if(toggleSignBtn){
+    toggleSignBtn.addEventListener("click", function(){
+        useDigitalSign = !useDigitalSign;
+        updateSignatureVisibility();
+    });
+}
+
+updateSignatureVisibility();
 
 /* ================= ADD ROW ================= */
 
@@ -778,6 +829,8 @@ function generateReceipt(){
 
     document.getElementById("amountWords").innerText =
         numberToWords(payable) + " Rupees Only";
+
+    updateSignatureVisibility();
 
     document.getElementById("receipt").style.display = "block";
 
