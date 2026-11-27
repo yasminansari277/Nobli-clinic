@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Limra Diagnostics Receipt</title>
+<title>NOBLE CLINIC</title>
 
 <!-- PDF LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -152,30 +152,7 @@ button:hover,
     box-shadow:0 10px 30px rgba(0,0,0,0.08);
 }
 
-.side-strip{
-    position:absolute;
-    left:0;
-    top:170px;
-    width:90px;
-    height:450px;
-    background:linear-gradient(to bottom,#1565c0,#5fa8ff);
-    border-radius:0 20px 20px 0;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
 
-.side-strip h1{
-    color:white;
-    position:absolute;
-    top:50%;
-    left:50%;
-    transform:translate(-50%, -50%) rotate(-90deg);
-    letter-spacing:10px;
-    font-size:48px;
-    font-weight:300;
-    white-space:nowrap;
-}
 
 .receipt-content{
     padding:35px;
@@ -208,7 +185,7 @@ button:hover,
 }
 
 .patient-section{
-    margin-left:110px;
+    margin-left:40px;
     display:flex;
     justify-content:space-between;
     gap:20px;
@@ -222,7 +199,7 @@ button:hover,
 
 .receipt-table{
     width:calc(100% - 110px);
-    margin-left:110px;
+    margin-left:40px;
     border-collapse:collapse;
 }
 
@@ -258,7 +235,7 @@ button:hover,
 
 .bottom{
     margin-left:110px;
-    margin-top:55px;
+    margin-top:255px;
     display:flex;
     justify-content:space-between;
     align-items:flex-end;
@@ -311,7 +288,7 @@ button:hover,
     letter-spacing:0.4px;
 }
 
-.footer{
+/* .footer{
     margin-left:110px;
     margin-top:40px;
     border-top:1px solid #ddd;
@@ -319,7 +296,7 @@ button:hover,
     line-height:1.8;
     color:#555;
     font-size:15px;
-}
+} */
 
 .print-area{
     text-align:center;
@@ -436,7 +413,7 @@ button:hover,
 <form id="receiptForm">
 <div class="form-container">
 
-    <h1 class="title">Limra Diagnostics Receipt Generator</h1>
+    <h1 class="title">Noble Clinic Prescription Generator</h1>
 
     <div class="grid">
 
@@ -446,36 +423,51 @@ button:hover,
         </div>
 
         <div class="field">
-            <label>Doctor Name</label>
-            <select id="doctorName">
-                <option>DR. HUMERA SHAH</option>
-                <option>DR. NAVED SHAH</option>
-                <option>DR. ANAND MUGAONKAR</option>
+            <label>Patient Age</label>
+            <input type="number" id="patientAge" min="0" max="150" placeholder="Enter Patient Age" required>
+        </div>
+
+        <div class="field">
+            <label>Gender</label>
+            <select id="gender" required>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
             </select>
         </div>
 
         <div class="field">
-            <label>Receipt Number</label>
-            <input type="text" id="receiptNo" placeholder="000" required>
+            <label>K/C/O</label>
+            <input type="text" id="kco" placeholder="K/C/O">
         </div>
+
+        <div class="field">
+            <label>BP</label>
+            <input type="text" id="bp" placeholder="BP">
+        </div>
+
+        <div class="field">
+            <label>BSL</label>
+            <input type="text" id="bsl" placeholder="BSL">
+        </div>
+
+        <div class="field">
+            <label>Weight</label>
+            <input type="text" id="weight" placeholder="Weight">
+        </div>
+
+        <div class="field">
+            <label>Height</label>
+            <input type="text" id="height" placeholder="Height">
+        </div>
+
 
         <div class="field">
             <label>Date</label>
             <input type="date" id="date" required>
         </div>
 
-        <div class="field">
-            <label>Discount</label>
-            <input type="text" id="discount" placeholder="0">
-        </div>
-
-        <div class="field">
-            <label>Payment Mode</label>
-            <select id="paymentMode">
-                <option>Cash</option>
-                <option>UPI</option>
-            </select>
-        </div>
+    
 
     </div>
 
@@ -488,8 +480,8 @@ button:hover,
             <thead>
                 <tr>
                     <th>SR.NO</th>
-                    <th>SONOGRAPHY</th>
-                    <th>AMOUNT</th>
+                    <th>Medicine</th>
+                    <th>Time</th>
                 </tr>
             </thead>
 
@@ -497,8 +489,8 @@ button:hover,
 
                 <tr>
                     <td><input type="number" value="1" required></td>
-                    <td><input type="text" placeholder="Abdomen Sonography" required></td>
-                    <td><input type="text" class="amountInput" placeholder="1500" required></td>
+                    <td><input type="text" placeholder="Medicine Name" required></td>
+                    <td><input type="text" class="time" placeholder="Morning / Afternoon / Night" required></td>
                 </tr>
 
             </tbody>
@@ -511,9 +503,9 @@ button:hover,
 
        <button type="button" id="toggleSignBtn" class="toggle-btn">Use Digital Sign & Stamp</button>
 
-       <button type="button" onclick="addRow()">Add More Sonography</button>
+       <button type="button" onclick="addRow()">Add More Medicine</button>
 
-        <button type="submit">Generate Receipt</button>
+        <button type="submit">Generate Prescription</button>
 
     </div>
 
@@ -524,9 +516,7 @@ button:hover,
 
 <div class="receipt" id="receipt">
 
-    <div class="side-strip">
-        <h1>RECEIPT</h1>
-    </div>
+
 
     <div class="receipt-content" id="receiptContent">
 
@@ -535,15 +525,15 @@ button:hover,
         <div class="header">
 
             <div class="logo">
-                <h1>Limra Diagnostics</h1>
-                <p>SONOGRAPHY & DOPPLER CLINIC</p>
+                <h1>Noble Clinic</h1>
+                <p>Dr. Zubair Shaikh</p>
             </div>
 
             <div class="address">
-                <strong>C1/001, Ground Floor, Natasha Enclave</strong><br>
-                NIBM Post Office, Kondhwa,<br>
-                Pune, Maharashtra - 411048,<br>
-                9423937772
+                <strong>Shop no 2, Lane No. 8, </strong><br>
+                Bhagyoday Nagar, Shivneri Nagar,<br>
+                Kondhwa, Pune, 411048<br>
+                091451 43067
             </div>
 
         </div>
@@ -554,12 +544,15 @@ button:hover,
 
             <div>
                 <h3>Patient Name : <span id="rPatient"></span></h3>
-                <h3>Doctor Name : <span id="rDoctor"></span></h3>
+                <h3>Age / Gender : <span id="rAgeGender"></span></h3>
+                <h3>K/C/O : <span id="rKco"></span></h3>
             </div>
 
             <div>
-                <h3>Receipt No : <span id="rReceipt"></span></h3>
                 <h3>Date : <span id="rDate"></span></h3>
+                <h3>BP : <span id="rBp"></span></h3>
+                <h3>BSL : <span id="rBsl"></span></h3>
+                <h3>Weight / Height : <span id="rWeightHeight"></span></h3>
             </div>
 
         </div>
@@ -571,8 +564,8 @@ button:hover,
             <thead>
                 <tr>
                     <th>SR. NO</th>
-                    <th>SONOGRAPHY</th>
-                    <th>AMOUNT</th>
+                    <th>MEDICINE</th>
+                    <th>TIME / DOSAGE</th>
                 </tr>
             </thead>
 
@@ -580,44 +573,13 @@ button:hover,
 
         </table>
 
-        <!-- SUMMARY -->
-
-        <div class="summary">
-
-            <div>
-                <span>Sub Total :</span>
-                <span id="rSubtotal"></span>
-            </div>
-
-            <div>
-                <span>Discount :</span>
-                <span id="rDiscount"></span>
-            </div>
-
-            <div class="total">
-                <span>Payable Amount :</span>
-                <span id="rPayable"></span>
-            </div>
-
-        </div>
-
         <!-- BOTTOM -->
 
+
+        
         <div class="bottom">
 
-            <div class="words">
-
-                <h3>
-                    In Words :
-                    <span id="amountWords"></span>
-                </h3>
-
-                <h3 style="margin-top:10px;">
-                    Payment Mode :
-                    <span id="rPayment"></span>
-                </h3>
-
-            </div>
+            <div class="words"></div>
 
             <div class="signature-area" id="signatureArea">
                 <div class="seal-box" id="sealBox" style="display:none;">
@@ -636,9 +598,7 @@ button:hover,
 
         <div class="footer">
 
-            In case you have not received the correct receipt for the paid amount,
-            please contact us on
-            <strong>9423937772</strong>
+           
 
         </div>
 
@@ -646,7 +606,7 @@ button:hover,
 
     <div class="print-area">
 
-        <button onclick="printReceipt()">Print Receipt</button>
+        <button onclick="printReceipt()">Print Prescription</button>
 
         <button onclick="savePDF()">Save PDF</button>
 
@@ -692,6 +652,11 @@ if(toggleSignBtn){
     toggleSignBtn.addEventListener("click", function(){
         useDigitalSign = !useDigitalSign;
         updateSignatureVisibility();
+
+        const dateInput = document.getElementById("date");
+        if(dateInput && !dateInput.value){
+            dateInput.value = new Date().toISOString().slice(0, 10);
+        }
     });
 }
 
@@ -715,11 +680,11 @@ document.getElementById("receiptForm").addEventListener("submit", function(e){
         let inputs = row.querySelectorAll("input");
 
         let sr = inputs[0].value;
-        let sono = inputs[1].value.trim();
-        let amt = inputs[2].value;
+        let medicine = inputs[1].value.trim();
+        let time = inputs[2].value.trim();
 
-        if(!sr || !sono || amt === ""){
-            alert("⚠️ Please fill all sonography rows properly!");
+        if(!sr || !medicine || !time){
+            alert("⚠️ Please fill every medicine row properly!");
             return;
         }
     }
@@ -736,8 +701,8 @@ function addRow(){
     let row = `
         <tr>
             <td><input type="number" value="${rowCount}" required></td>
-            <td><input type="text" placeholder="Sonography Name" required></td>
-            <td><input type="number" class="amountInput" placeholder="0" required></td>
+            <td><input type="text" placeholder="Medicine Name" required></td>
+            <td><input type="text" class="time" placeholder="Morning / Afternoon / Night" required></td>
         </tr>
     `;
 
@@ -779,56 +744,38 @@ function numberToWords(num){
 /* ================= GENERATE RECEIPT ================= */
 
 function generateReceipt(){
-
-    let patient = document.getElementById("patientName").value;
-    let doctor = document.getElementById("doctorName").value;
-    let receiptNo = document.getElementById("receiptNo").value;
-    let date = document.getElementById("date").value;
-    let discount = parseFloat(document.getElementById("discount").value) || 0;
-    let payment = document.getElementById("paymentMode").value;
+    const patient = document.getElementById("patientName").value.trim();
+    const age = document.getElementById("patientAge").value.trim();
+    const gender = document.getElementById("gender").value;
+    const date = document.getElementById("date").value;
 
     document.getElementById("rPatient").innerText = patient;
-    document.getElementById("rDoctor").innerText = doctor;
-    document.getElementById("rReceipt").innerText = receiptNo;
+    document.getElementById("rAgeGender").innerText = `${age} / ${gender}`;
+    document.getElementById("rKco").innerText = document.getElementById("kco").value.trim() || "-";
     document.getElementById("rDate").innerText = date;
-    document.getElementById("rPayment").innerText = payment;
+    document.getElementById("rBp").innerText = document.getElementById("bp").value.trim() || "-";
+    document.getElementById("rBsl").innerText = document.getElementById("bsl").value.trim() || "-";
 
-    let rows = document.querySelectorAll("#inputTable tbody tr");
+    const weight = document.getElementById("weight").value.trim();
+    const height = document.getElementById("height").value.trim();
+    document.getElementById("rWeightHeight").innerText =
+        `${weight || "-"} / ${height || "-"}`;
 
-    let output = "";
+    const tableBody = document.getElementById("receiptTableBody");
+    tableBody.replaceChildren();
 
-    let subtotal = 0;
+    document.querySelectorAll("#inputTable tbody tr").forEach(row => {
+        const cols = row.querySelectorAll("input");
+        const tr = document.createElement("tr");
 
-    rows.forEach(row=>{
+        [cols[0].value, cols[1].value.trim(), cols[2].value.trim()].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
 
-        let cols = row.querySelectorAll("input");
-
-        let sr = cols[0].value;
-        let sono = cols[1].value;
-        let amt = parseFloat(cols[2].value) || 0;
-
-        subtotal += amt;
-
-        output += `
-            <tr>
-                <td>${sr}</td>
-                <td>${sono}</td>
-                <td>${amt.toFixed(2)}</td>
-            </tr>
-        `;
-
+        tableBody.appendChild(tr);
     });
-
-    document.getElementById("receiptTableBody").innerHTML = output;
-
-    let payable = subtotal - discount;
-
-    document.getElementById("rSubtotal").innerText = subtotal.toFixed(2);
-    document.getElementById("rDiscount").innerText = discount.toFixed(2);
-    document.getElementById("rPayable").innerText = payable.toFixed(2);
-
-    document.getElementById("amountWords").innerText =
-        numberToWords(payable) + " Rupees Only";
 
     updateSignatureVisibility();
 
@@ -849,7 +796,7 @@ function printReceipt(){
 
     if(receipt.style.display === "none" || receipt.style.display === ""){
 
-        alert("Please generate receipt first!");
+        alert("Please generate the prescription first!");
 
         return;
     }
@@ -865,7 +812,7 @@ async function savePDF(download = true){
 
     if(receipt.style.display === "none" || receipt.style.display === ""){
 
-        alert("Please generate receipt first!");
+        alert("Please generate the prescription first!");
 
         return null;
     }
@@ -890,7 +837,7 @@ async function savePDF(download = true){
 
         margin:[0.15,0.15,0.15,0.15],
 
-        filename:`${patientName}_Receipt.pdf`,
+        filename:`${patientName}_Prescription.pdf`,
 
         image:{
             type:'jpeg',
@@ -954,16 +901,11 @@ async function shareWhatsAppPDF(){
 
     let patient =
         document.getElementById("patientName").value;
+    let date = document.getElementById("rDate").innerText;
 
-    let payable =
-        document.getElementById("rPayable").innerText;
+    if(!patient || !date){
 
-    let receiptNo =
-        document.getElementById("receiptNo").value;
-
-    if(!patient || !payable){
-
-        alert("Please generate receipt first!");
+        alert("Please generate the prescription first!");
 
         return;
     }
@@ -976,7 +918,7 @@ async function shareWhatsAppPDF(){
     // Create File
     const pdfFile = new File(
         [pdfBlob],
-        `${patient}_Receipt.pdf`,
+        `${patient}_Prescription.pdf`,
         { type:"application/pdf" }
     );
 
@@ -987,12 +929,11 @@ async function shareWhatsAppPDF(){
 
             await navigator.share({
 
-                title:"Limra Diagnostics Receipt",
+                title:"Noble Clinic Prescription",
 
                 text:
 `Patient: ${patient}
-Receipt No: ${receiptNo}
-Amount: ₹${payable}`,
+Date: ${date}`,
 
                 files:[pdfFile]
 
