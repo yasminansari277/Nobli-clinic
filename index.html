@@ -242,11 +242,6 @@ button:hover,
     gap:20px;
 }
 
-.words{
-    max-width:500px;
-    line-height:1.8;
-}
-
 .signature-area{
     width:280px;
     text-align:center;
@@ -288,16 +283,6 @@ button:hover,
     letter-spacing:0.4px;
 }
 
-/* .footer{
-    margin-left:110px;
-    margin-top:40px;
-    border-top:1px solid #ddd;
-    padding-top:20px;
-    line-height:1.8;
-    color:#555;
-    font-size:15px;
-} */
-
 .print-area{
     text-align:center;
     margin:30px;
@@ -308,18 +293,8 @@ button:hover,
     display:none !important;
 }
 
-/* Improve PDF rendering */
 .pdf-mode .receipt{
     box-shadow:none;
-}
-
-.pdf-mode .side-strip{
-    position:absolute;
-    left:0;
-    top:170px;
-    width:90px;
-    background:linear-gradient(to bottom,#1565c0,#5fa8ff);
-    border-radius:0 20px 20px 0;
 }
 
 /* ================= RESPONSIVE ================= */
@@ -328,10 +303,6 @@ button:hover,
 
     body{
         padding:10px;
-    }
-
-    .side-strip{
-        display:none;
     }
 
     .header,
@@ -346,8 +317,7 @@ button:hover,
 
     .receipt-table,
     .patient-section,
-    .bottom,
-    .footer{
+    .bottom{
         width:100%;
         margin-left:0;
     }
@@ -490,7 +460,7 @@ button:hover,
                 <tr>
                     <td><input type="number" value="1" required></td>
                     <td><input type="text" placeholder="Medicine Name" required></td>
-                    <td><input type="text" class="time" placeholder="Morning / Afternoon / Night" required></td>
+                    <td><input type="text" placeholder="Morning / Afternoon / Night" required></td>
                 </tr>
 
             </tbody>
@@ -518,7 +488,7 @@ button:hover,
 
 
 
-    <div class="receipt-content" id="receiptContent">
+    <div class="receipt-content">
 
         <!-- HEADER -->
 
@@ -573,14 +543,7 @@ button:hover,
 
         </table>
 
-        <!-- BOTTOM -->
-
-
-        
         <div class="bottom">
-
-            <div class="words"></div>
-
             <div class="signature-area" id="signatureArea">
                 <div class="seal-box" id="sealBox" style="display:none;">
                     <img src="stamp.jpeg" alt="Stamp" class="stamp-img">
@@ -594,25 +557,15 @@ button:hover,
 
         </div>
 
-        <!-- FOOTER -->
-
-        <div class="footer">
-
-           
-
-        </div>
-
     </div>
 
     <div class="print-area">
 
-        <button onclick="printReceipt()">Print Prescription</button>
+        <button type="button" onclick="printReceipt()">Print Prescription</button>
 
-        <button onclick="savePDF()">Save PDF</button>
+        <button type="button" onclick="savePDF()">Save PDF</button>
 
-        <button onclick="shareWhatsAppPDF()">
-    WhatsApp PDF
-</button>
+        <button type="button" onclick="shareWhatsAppPDF()">WhatsApp PDF</button>
 
     </div>
 
@@ -702,45 +655,12 @@ function addRow(){
         <tr>
             <td><input type="number" value="${rowCount}" required></td>
             <td><input type="text" placeholder="Medicine Name" required></td>
-            <td><input type="text" class="time" placeholder="Morning / Afternoon / Night" required></td>
+            <td><input type="text" placeholder="Morning / Afternoon / Night" required></td>
         </tr>
     `;
 
     table.innerHTML += row;
 }
-/* ================= NUMBER TO WORDS ================= */
-
-function numberToWords(num){
-
-    num = Math.floor(num);
-
-    const a = [
-        "", "One", "Two", "Three", "Four", "Five",
-        "Six", "Seven", "Eight", "Nine", "Ten",
-        "Eleven", "Twelve", "Thirteen", "Fourteen",
-        "Fifteen", "Sixteen", "Seventeen", "Eighteen",
-        "Nineteen"
-    ];
-
-    const b = [
-        "", "", "Twenty", "Thirty", "Forty",
-        "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
-    ];
-
-    if(num < 20) return a[num];
-
-    if(num < 100)
-        return b[Math.floor(num/10)] + " " + a[num%10];
-
-    if(num < 1000)
-        return a[Math.floor(num/100)] + " Hundred " + numberToWords(num%100);
-
-    if(num < 100000)
-        return numberToWords(Math.floor(num/1000)) + " Thousand " + numberToWords(num%1000);
-
-    return num;
-}
-
 /* ================= GENERATE RECEIPT ================= */
 
 function generateReceipt(){
@@ -804,151 +724,115 @@ function printReceipt(){
     window.print();
 }
 
-/* ================= SAVE PDF ================= */
+/* ================= SAVE AND SHARE PDF ================= */
 
-async function savePDF(download = true){
+function getPrescriptionFilename(){
+    const patientName = document.getElementById("patientName").value.trim();
+    const safeName = patientName.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_") || "Patient";
+    return `${safeName}_Prescription.pdf`;
+}
 
-    let receipt = document.getElementById("receipt");
+async function createPrescriptionPDF(){
+    const receipt = document.getElementById("receipt");
 
-    if(receipt.style.display === "none" || receipt.style.display === ""){
-
-        alert("Please generate the prescription first!");
-
-        return null;
+    if(getComputedStyle(receipt).display === "none"){
+        throw new Error("Please generate the prescription first.");
     }
 
-    // Add PDF mode
-    document.body.classList.add("pdf-mode");
+    if(typeof html2pdf !== "function"){
+        throw new Error("PDF generator failed to load. Check your internet connection and try again.");
+    }
 
-    // Remove unwanted spacing during PDF
-    receipt.style.height = "auto";
-    receipt.style.minHeight = "auto";
-
-    // Fix side strip for PDF
-    let sideStrip = document.querySelector(".side-strip");
-
-    sideStrip.style.height =
-        receipt.scrollHeight - 220 + "px";
-
-    let patientName =
-        document.getElementById("patientName").value || "Patient";
-
-    let opt = {
-
+    const options = {
         margin:[0.15,0.15,0.15,0.15],
-
-        filename:`${patientName}_Prescription.pdf`,
-
-        image:{
-            type:'jpeg',
-            quality:1
-        },
-
-        html2canvas:{
-            scale:2.5,
-            useCORS:true,
-            scrollY:0
-        },
-
-        jsPDF:{
-            unit:'in',
-            format:'a4',
-            orientation:'portrait'
-        },
-
-        pagebreak:{
-            mode:['avoid-all']
-        }
-
+        filename:getPrescriptionFilename(),
+        image:{ type:"jpeg", quality:1 },
+        html2canvas:{ scale:2.5, useCORS:true, scrollY:0 },
+        jsPDF:{ unit:"in", format:"a4", orientation:"portrait" },
+        pagebreak:{ mode:["avoid-all"] }
     };
 
+    document.body.classList.add("pdf-mode");
     try{
-
-        const worker = html2pdf().set(opt).from(receipt);
-
-        if(download){
-
-            await worker.save();
-
-            document.body.classList.remove("pdf-mode");
-
-            return null;
-
-        }else{
-
-            const pdfBlob = await worker.outputPdf('blob');
-
-            document.body.classList.remove("pdf-mode");
-
-            return pdfBlob;
-        }
-
-    }catch(error){
-
+        return await html2pdf().set(options).from(receipt).outputPdf("blob");
+    }finally{
         document.body.classList.remove("pdf-mode");
-
-        console.log(error);
-
-        alert("PDF generation failed!");
-
-        return null;
     }
 }
 
-/* ================= WHATSAPP PDF SHARE ================= */
+function downloadPDF(pdfBlob){
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(pdfBlob);
+    link.href = url;
+    link.download = getPrescriptionFilename();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function savePDF(){
+    try{
+        downloadPDF(await createPrescriptionPDF());
+    }catch(error){
+        alert(error.message || "PDF generation failed. Please try again.");
+    }
+}
 
 async function shareWhatsAppPDF(){
-
-    let patient =
-        document.getElementById("patientName").value;
-    let date = document.getElementById("rDate").innerText;
-
-    if(!patient || !date){
-
-        alert("Please generate the prescription first!");
-
+    if(getComputedStyle(document.getElementById("receipt")).display === "none"){
+        alert("Please generate the prescription first.");
         return;
     }
 
-    // Generate PDF Blob
-    const pdfBlob = await savePDF(false);
+    const filename = getPrescriptionFilename();
+    const shareText = "Hello, please find the attached prescription PDF.";
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    const canShareFiles = typeof File === "function" &&
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({
+            files:[new File([""], filename, { type:"application/pdf" })]
+        });
+    const whatsappWindow = canShareFiles ? null : window.open(whatsappUrl, "_blank");
 
-    if(!pdfBlob) return;
-
-    // Create File
-    const pdfFile = new File(
-        [pdfBlob],
-        `${patient}_Prescription.pdf`,
-        { type:"application/pdf" }
-    );
-
-    // Check sharing support
-    if(navigator.canShare && navigator.canShare({ files:[pdfFile] })){
-
-        try{
-
-            await navigator.share({
-
-                title:"Noble Clinic Prescription",
-
-                text:
-`Patient: ${patient}
-Date: ${date}`,
-
-                files:[pdfFile]
-
-            });
-
-        }catch(error){
-
-            console.log(error);
+    let pdfBlob;
+    try{
+        pdfBlob = await createPrescriptionPDF();
+    }catch(error){
+        if(whatsappWindow && !whatsappWindow.closed){
+            whatsappWindow.close();
         }
+        alert(error.message || "WhatsApp sharing failed. Please try again.");
+        return;
+    }
 
+    if(canShareFiles){
+        try{
+            const pdfFile = new File([pdfBlob], filename, { type:"application/pdf" });
+            if(navigator.canShare({ files:[pdfFile] })){
+                await navigator.share({
+                    title:"Noble Clinic Prescription",
+                    text:shareText,
+                    files:[pdfFile]
+                });
+                return;
+            }
+        }catch(error){
+            if(error.name === "AbortError"){
+                return;
+            }
+        }
+    }
+
+    downloadPDF(pdfBlob);
+    const whatsappTab = whatsappWindow && !whatsappWindow.closed
+        ? whatsappWindow
+        : window.open(whatsappUrl, "_blank");
+    if(whatsappTab){
+        alert("The PDF was downloaded. Attach it in the WhatsApp tab that opened.");
     }else{
-
-        alert(
-            "Your browser/device does not support direct WhatsApp PDF sharing. Try Chrome on Android."
-        );
+        alert("The PDF was downloaded. Open WhatsApp and attach it to your message.");
     }
 }
 </script>
