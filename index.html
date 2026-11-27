@@ -139,6 +139,17 @@ button:hover,
     width:100%;
 }
 
+.input-table .delete-medicine-btn{
+    background:#c62828;
+    padding:9px 12px;
+    margin:0;
+    white-space:nowrap;
+}
+
+.input-table .delete-medicine-btn:hover{
+    background:#a51f1f;
+}
+
 /* ================= RECEIPT ================= */
 
 .receipt{
@@ -182,6 +193,17 @@ button:hover,
     line-height:1.8;
     color:#333;
     font-size:15px;
+}
+
+.clinic-contact{
+    text-align:right;
+    line-height:1.6;
+    color:#333;
+    font-size:15px;
+}
+
+.clinic-contact strong{
+    font-size:18px;
 }
 
 .patient-section{
@@ -235,7 +257,7 @@ button:hover,
 
 .bottom{
     margin-left:110px;
-    margin-top:255px;
+    margin-top:200px;
     display:flex;
     justify-content:space-between;
     align-items:flex-end;
@@ -243,8 +265,8 @@ button:hover,
 }
 
 .signature-area{
-    width:280px;
-    text-align:center;
+    width:100%;
+    text-align:right;
 }
 
 .seal-box{
@@ -283,6 +305,18 @@ button:hover,
     letter-spacing:0.4px;
 }
 
+.doctor-details{
+    margin-top:12px;
+    text-align:right;
+    line-height:1.45;
+    color:#333;
+}
+
+.doctor-details strong{
+    font-size:18px;
+    letter-spacing:0;
+}
+
 .print-area{
     text-align:center;
     margin:30px;
@@ -311,7 +345,8 @@ button:hover,
         flex-direction:column;
     }
 
-    .address{
+    .address,
+    .clinic-contact{
         text-align:left;
     }
 
@@ -427,12 +462,6 @@ button:hover,
         </div>
 
         <div class="field">
-            <label>Height</label>
-            <input type="text" id="height" placeholder="Height">
-        </div>
-
-
-        <div class="field">
             <label>Date</label>
             <input type="date" id="date" required>
         </div>
@@ -452,6 +481,7 @@ button:hover,
                     <th>SR.NO</th>
                     <th>Medicine</th>
                     <th>Time</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -461,6 +491,7 @@ button:hover,
                     <td><input type="number" value="1" required></td>
                     <td><input type="text" placeholder="Medicine Name" required></td>
                     <td><input type="text" placeholder="Morning / Afternoon / Night" required></td>
+                    <td><button type="button" class="delete-medicine-btn" onclick="deleteRow(this)" aria-label="Delete medicine">Delete</button></td>
                 </tr>
 
             </tbody>
@@ -496,14 +527,11 @@ button:hover,
 
             <div class="logo">
                 <h1>Noble Clinic</h1>
-                <p>Dr. Zubair Shaikh</p>
             </div>
 
-            <div class="address">
-                <strong>Shop no 2, Lane No. 8, </strong><br>
-                Bhagyoday Nagar, Shivneri Nagar,<br>
-                Kondhwa, Pune, 411048<br>
-                091451 43067
+            <div class="clinic-contact">
+                <strong>Mob.: 9145 143 067</strong><br>
+                Morning: 11 am to 2 pm, Evening: 07 pm to 11 pm
             </div>
 
         </div>
@@ -522,7 +550,7 @@ button:hover,
                 <h3>Date : <span id="rDate"></span></h3>
                 <h3>BP : <span id="rBp"></span></h3>
                 <h3>BSL : <span id="rBsl"></span></h3>
-                <h3>Weight / Height : <span id="rWeightHeight"></span></h3>
+                <h3>Weight : <span id="rWeight"></span></h3>
             </div>
 
         </div>
@@ -552,7 +580,12 @@ button:hover,
 
                 <div class="sign-line" id="signLine" style="display:none;"></div>
 
-                <strong>Authorized Signature</strong>
+                <div class="doctor-details">
+                    <strong>Dr. Zubair Gani Shaikh</strong><br>
+                    Family Physician &amp; Surgeon<br>
+                    B.U.M.S. (MUHS)<br>
+                    Reg no - 1-87450-D
+                </div>
             </div>
 
         </div>
@@ -647,19 +680,60 @@ document.getElementById("receiptForm").addEventListener("submit", function(e){
 
 
 function addRow(){
+    const tableBody = document.querySelector("#inputTable tbody");
+    const row = document.createElement("tr");
 
-    let table = document.querySelector("#inputTable tbody");
-    let rowCount = table.rows.length + 1;
+    const numberCell = document.createElement("td");
+    const numberInput = document.createElement("input");
+    numberInput.type = "number";
+    numberInput.required = true;
+    numberCell.appendChild(numberInput);
 
-    let row = `
-        <tr>
-            <td><input type="number" value="${rowCount}" required></td>
-            <td><input type="text" placeholder="Medicine Name" required></td>
-            <td><input type="text" placeholder="Morning / Afternoon / Night" required></td>
-        </tr>
-    `;
+    const medicineCell = document.createElement("td");
+    const medicineInput = document.createElement("input");
+    medicineInput.type = "text";
+    medicineInput.placeholder = "Medicine Name";
+    medicineInput.required = true;
+    medicineCell.appendChild(medicineInput);
 
-    table.innerHTML += row;
+    const timeCell = document.createElement("td");
+    const timeInput = document.createElement("input");
+    timeInput.type = "text";
+    timeInput.placeholder = "Morning / Afternoon / Night";
+    timeInput.required = true;
+    timeCell.appendChild(timeInput);
+
+    const actionCell = document.createElement("td");
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-medicine-btn";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", "Delete medicine");
+    deleteButton.addEventListener("click", () => deleteRow(deleteButton));
+    actionCell.appendChild(deleteButton);
+
+    row.append(numberCell, medicineCell, timeCell, actionCell);
+    tableBody.appendChild(row);
+    renumberMedicineRows();
+    medicineInput.focus();
+}
+
+function deleteRow(button){
+    const tableBody = document.querySelector("#inputTable tbody");
+    button.closest("tr").remove();
+
+    if(tableBody.rows.length === 0){
+        addRow();
+        return;
+    }
+
+    renumberMedicineRows();
+}
+
+function renumberMedicineRows(){
+    document.querySelectorAll("#inputTable tbody tr").forEach((row, index) => {
+        row.querySelector('input[type="number"]').value = index + 1;
+    });
 }
 /* ================= GENERATE RECEIPT ================= */
 
@@ -677,9 +751,7 @@ function generateReceipt(){
     document.getElementById("rBsl").innerText = document.getElementById("bsl").value.trim() || "-";
 
     const weight = document.getElementById("weight").value.trim();
-    const height = document.getElementById("height").value.trim();
-    document.getElementById("rWeightHeight").innerText =
-        `${weight || "-"} / ${height || "-"}`;
+    document.getElementById("rWeight").innerText = weight || "-";
 
     const tableBody = document.getElementById("receiptTableBody");
     tableBody.replaceChildren();
